@@ -1,4 +1,3 @@
-```typescript
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
@@ -281,4 +280,3 @@ export async function searchWeb(
     return null;
   }
 }
-```
