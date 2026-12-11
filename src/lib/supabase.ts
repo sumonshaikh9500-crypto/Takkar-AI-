@@ -1,10 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+// आपका नया Supabase Project URL और Publishable Key
+const supabaseUrl =
+  import.meta.env.VITE_SUPABASE_URL ||
+  'https://wmthontidmwquyfdqwib.supabase.co';
 
-if (!url || !anonKey) {
-  throw new Error('Supabase environment variables are missing.');
-}
+const supabaseAnonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  'sb_publishable_BAjnB_yeTgeFYu1pN21shQ_ab7wIfK4';
 
-export const supabase = createClient(url, anonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
