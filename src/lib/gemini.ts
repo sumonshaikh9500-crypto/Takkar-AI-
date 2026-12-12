@@ -1,19 +1,24 @@
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
-// आपकी नई Google Gemini API Key सेट कर दी गई है
+// आपकी असली Google Gemini API Key (...svXQ) सेट कर दी गई है
 const GEMINI_API_KEY =
   import.meta.env.VITE_GEMINI_API_KEY ||
-  'AQ.Ab8RN6K6EvkGKwgdcRmQc8-IazE9kWsRksPPpi-qkH6SgEcnMQ';
+  'AQ.Ab8RN6L2AvcIt8EetGe3vEYVcnnlVny_o00wY4v6jx3RpZsvXQ';
 
 // सबसे नया Gemini 3 मॉडल (और बैकअप के लिए 2.5 Flash)
 const PRIMARY_MODEL = 'gemini-3-flash-preview';
 const FALLBACK_MODEL = 'gemini-2.5-flash';
 
 function getEndpoint(model: string) {
-  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-    GEMINI_API_KEY
-  )}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+}
+
+function getHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'x-goog-api-key': GEMINI_API_KEY,
+  };
 }
 
 // TAKKAR AI को हर भाषा और Hinglish / Banglish समझकर उसी भाषा में जवाब देने का निर्देश
@@ -148,14 +153,14 @@ async function callDirectGemini(
   // पहले लेटेस्ट Gemini 3 पर कोशिश करें, कोई दिक्कत आए तो Gemini 2.5 पर चले
   let res = await fetch(getEndpoint(PRIMARY_MODEL), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
     res = await fetch(getEndpoint(FALLBACK_MODEL), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getHeaders(),
       body: JSON.stringify(payload),
     });
   }
@@ -230,7 +235,7 @@ export async function geminiGenerateImage(
 
   const res = await fetch(imgEndpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
