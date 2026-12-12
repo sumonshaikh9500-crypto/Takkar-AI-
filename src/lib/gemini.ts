@@ -1,23 +1,23 @@
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
-// आपकी Google Gemini API Key सेट की गई है
+// आपकी Google Gemini API Key (cURL quickstart से सत्यापित)
 const GEMINI_API_KEY =
   import.meta.env.VITE_GEMINI_API_KEY ||
-  'AQ.Ab8RN6L7B1uGVzUZwGGhOPeNDJoFiytV1EWwoypCPQTVF7Hd3A';
+  'AQ.Ab8RN6LhXzZZUvOHjMBg6NabJKU8U8fwdpIVq60GRHwtKuQSCQ';
 
-// सबसे नया Gemini 3 मॉडल (और बैकअप के लिए 2.5 Flash)
-const PRIMARY_MODEL = 'gemini-3-flash-preview';
+// Google cURL quickstart वाला मॉडल (और बैकअप के लिए 2.5 Flash)
+const PRIMARY_MODEL = 'gemini-flash-latest';
 const FALLBACK_MODEL = 'gemini-2.5-flash';
 
-function getEndpoint(model: string, apiKey = GEMINI_API_KEY) {
-  const trimmed = encodeURIComponent(apiKey.trim());
-  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${trimmed}`;
+function getEndpoint(model: string) {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 }
 
-function getHeaders(): Record<string, string> {
+function getHeaders(apiKey = GEMINI_API_KEY): Record<string, string> {
   return {
     'Content-Type': 'application/json',
+    'X-goog-api-key': apiKey.trim(),
   };
 }
 
@@ -125,16 +125,16 @@ async function postGeminiWithModels(
   payload: Record<string, unknown>,
   apiKey: string
 ) {
-  let res = await fetch(getEndpoint(PRIMARY_MODEL, apiKey), {
+  let res = await fetch(getEndpoint(PRIMARY_MODEL), {
     method: 'POST',
-    headers: getHeaders(),
+    headers: getHeaders(apiKey),
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
-    res = await fetch(getEndpoint(FALLBACK_MODEL, apiKey), {
+    res = await fetch(getEndpoint(FALLBACK_MODEL), {
       method: 'POST',
-      headers: getHeaders(),
+      headers: getHeaders(apiKey),
       body: JSON.stringify(payload),
     });
   }
@@ -235,7 +235,7 @@ export async function geminiGenerateImage(
   prompt: string,
   imageUrl?: string
 ): Promise<{ url: string }> {
-  const imgEndpoint = getEndpoint('gemini-2.5-flash-image', GEMINI_API_KEY);
+  const imgEndpoint = getEndpoint('gemini-2.5-flash-image');
   const parts: Array<Record<string, unknown>> = [{ text: prompt }];
   if (imageUrl) {
     const imgPart = await buildImagePart(imageUrl);
@@ -244,7 +244,7 @@ export async function geminiGenerateImage(
 
   const res = await fetch(imgEndpoint, {
     method: 'POST',
-    headers: getHeaders(),
+    headers: getHeaders(GEMINI_API_KEY),
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
