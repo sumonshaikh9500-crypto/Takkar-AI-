@@ -1,10 +1,10 @@
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
-// आपकी Google Gemini API Key पहले से सेट है
+// आपकी नई Google Gemini API Key सेट कर दी गई है
 const GEMINI_API_KEY =
   import.meta.env.VITE_GEMINI_API_KEY ||
-  'AQ.Ab8RN6JWaAnFcoPRPvKOrkuyyQpGz7JgXY_OWFrOSK_D3dE_OA';
+  'AQ.Ab8RN6K6EvkGKwgdcRmQc8-IazE9kWsRksPPpi-qkH6SgEcnMQ';
 
 // सबसे नया Gemini 3 मॉडल (और बैकअप के लिए 2.5 Flash)
 const PRIMARY_MODEL = 'gemini-3-flash-preview';
