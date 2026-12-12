@@ -1,9 +1,8 @@
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
-// आपकी Google Gemini API Key (cURL quickstart से सत्यापित)
+// सीधे आपकी सत्यापित Google AI Studio चाबी (Vercel की पुरानी env से स्वतंत्र)
 const GEMINI_API_KEY =
-  import.meta.env.VITE_GEMINI_API_KEY ||
   'AQ.Ab8RN6LhXzZZUvOHjMBg6NabJKU8U8fwdpIVq60GRHwtKuQSCQ';
 
 // Google cURL quickstart वाला मॉडल (और बैकअप के लिए 2.5 Flash)
