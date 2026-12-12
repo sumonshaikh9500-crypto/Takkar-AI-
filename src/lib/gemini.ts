@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
-// आपकी नई Google Gemini API Key (...Hd3A) सेट कर दी गई है
+// आपकी Google Gemini API Key सेट की गई है
 const GEMINI_API_KEY =
   import.meta.env.VITE_GEMINI_API_KEY ||
   'AQ.Ab8RN6L7B1uGVzUZwGGhOPeNDJoFiytV1EWwoypCPQTVF7Hd3A';
@@ -10,22 +10,14 @@ const GEMINI_API_KEY =
 const PRIMARY_MODEL = 'gemini-3-flash-preview';
 const FALLBACK_MODEL = 'gemini-2.5-flash';
 
-function getEndpoint(model: string) {
-  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+function getEndpoint(model: string, apiKey = GEMINI_API_KEY) {
+  const trimmed = encodeURIComponent(apiKey.trim());
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${trimmed}`;
 }
 
-function getHeaders(apiKey: string): Record<string, string> {
-  const trimmed = apiKey.trim();
-  // यदि चाबी 'AQ.' से शुरू होती है तो Bearer टोकन के रूप में भेजें, वरना x-goog-api-key से
-  if (trimmed.startsWith('AQ.')) {
-    return {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${trimmed}`,
-    };
-  }
+function getHeaders(): Record<string, string> {
   return {
     'Content-Type': 'application/json',
-    'x-goog-api-key': trimmed,
   };
 }
 
@@ -131,18 +123,18 @@ async function buildImagePart(imageUrl?: string) {
 
 async function postGeminiWithModels(
   payload: Record<string, unknown>,
-  headers: Record<string, string>
+  apiKey: string
 ) {
-  let res = await fetch(getEndpoint(PRIMARY_MODEL), {
+  let res = await fetch(getEndpoint(PRIMARY_MODEL, apiKey), {
     method: 'POST',
-    headers,
+    headers: getHeaders(),
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
-    res = await fetch(getEndpoint(FALLBACK_MODEL), {
+    res = await fetch(getEndpoint(FALLBACK_MODEL, apiKey), {
       method: 'POST',
-      headers,
+      headers: getHeaders(),
       body: JSON.stringify(payload),
     });
   }
@@ -180,18 +172,7 @@ async function callDirectGemini(
   }
 
   const trimmedKey = GEMINI_API_KEY.trim();
-  let res = await postGeminiWithModels(payload, getHeaders(trimmedKey));
-
-  // यदि 'AQ.' वाली चाबी Bearer हेडर में अस्वीकृत हो, तो x-goog-api-key से भी एक बार आज़माएं
-  if (!res.ok && trimmedKey.startsWith('AQ.')) {
-    const fallbackRes = await postGeminiWithModels(payload, {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': trimmedKey,
-    });
-    if (fallbackRes.ok) {
-      res = fallbackRes;
-    }
-  }
+  const res = await postGeminiWithModels(payload, trimmedKey);
 
   const json = await res.json().catch(() => null);
   if (!res.ok) {
@@ -254,17 +235,16 @@ export async function geminiGenerateImage(
   prompt: string,
   imageUrl?: string
 ): Promise<{ url: string }> {
-  const imgEndpoint = getEndpoint('gemini-2.5-flash-image');
+  const imgEndpoint = getEndpoint('gemini-2.5-flash-image', GEMINI_API_KEY);
   const parts: Array<Record<string, unknown>> = [{ text: prompt }];
   if (imageUrl) {
     const imgPart = await buildImagePart(imageUrl);
     if (imgPart) parts.push(imgPart);
   }
 
-  const trimmedKey = GEMINI_API_KEY.trim();
   const res = await fetch(imgEndpoint, {
     method: 'POST',
-    headers: getHeaders(trimmedKey),
+    headers: getHeaders(),
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
