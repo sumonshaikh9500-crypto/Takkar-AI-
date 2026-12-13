@@ -3,7 +3,7 @@ import type { SearchResult } from './types';
 
 // सीधे आपकी सत्यापित Google AI Studio चाबी (Vercel की पुरानी env से स्वतंत्र)
 const GEMINI_API_KEY =
-'AQ.Ab8RN6I97JM4TpTrXPQz4oi3Kp8X5s-fgGmqFR2NSpexVpe8VQ';
+  'AQ.Ab8RN6LPBaA2LApkzVNQgWcMXtIvMyazpBf6ZTkEbUUzipCXBw';
 
 // Google cURL quickstart वाला मॉडल (और बैकअप के लिए 2.5 Flash)
 const PRIMARY_MODEL = 'gemini-flash-latest';
