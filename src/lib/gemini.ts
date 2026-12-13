@@ -1,9 +1,9 @@
 import { supabase } from './supabase';
 import type { SearchResult } from './types';
 
-// सीधे आपकी सत्यापित Google AI Studio चाबी (Vercel की पुरानी env से स्वतंत्र)
+// आपके नए My First Project की सत्यापित Google AI Studio चाबी
 const GEMINI_API_KEY =
-'AQ.Ab8RN6Kh4PrkLvV3fx4_h0Usau1CI1sxi2mAWQxMA8UlWWpyMw';
+  'AQ.Ab8RN6Kh4PrkLvV3fx4_h0Usau1CI1sxi2mAWQxMA8UlWWpyMw';
 
 // Google cURL quickstart वाला मॉडल (और बैकअप के लिए 2.5 Flash)
 const PRIMARY_MODEL = 'gemini-flash-latest';
